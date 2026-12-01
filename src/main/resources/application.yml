@@ -98,13 +98,6 @@ app:
     admin-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
     admin-name: ${ADMIN_BOOTSTRAP_NAME:Administrator}
     admin-reset-password: ${ADMIN_BOOTSTRAP_RESET_PASSWORD:false}
-  prices:
-    crawl-cron: ${PRICE_CRAWL_CRON:0 0 */12 * * *}
-    crawl-on-startup: ${PRICE_CRAWL_ON_STARTUP:true}
-    user-agent: ${PRICE_CRAWLER_USER_AGENT:GoldenTimeFruitPriceBot/1.0}
-    timeout-ms: 12000
-    min-interval-seconds: 3
-
 springdoc:
   api-docs:
     path: /api-docs
