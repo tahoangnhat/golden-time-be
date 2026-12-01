@@ -501,7 +501,12 @@ public class PremiumService {
             }
             String answer = extractOutputText(response);
             if (answer.isBlank()) throw ApiException.unavailable("Gemini chưa trả về nội dung. Vui lòng thử lại.");
-            return new ChatResponse(answer, safetyNote());
+            String normalizedAnswer = answer.toLowerCase(Locale.ROOT);
+            List<ProductLink> productLinks = available.stream()
+                    .filter(item -> normalizedAnswer.contains(item.displayName().toLowerCase(Locale.ROOT)))
+                    .map(item -> new ProductLink(item.productId(), item.displayName(), item.shopName()))
+                    .toList();
+            return new ChatResponse(answer, safetyNote(), productLinks);
         } catch (ApiException exception) {
             throw exception;
         } catch (RestClientException exception) {
@@ -790,7 +795,8 @@ public class PremiumService {
     public record ChatTurn(String role, String content) {}
     public record ChatRequest(ProfilePayload profile, List<ChatTurn> history, String message, Boolean consentToAi,
                              List<Long> recommendedProductIds) {}
-    public record ChatResponse(String answer, String safetyNote) {}
+    public record ChatResponse(String answer, String safetyNote, List<ProductLink> productLinks) {}
+    public record ProductLink(long productId, String displayName, String shopName) {}
     public record RecommendationItem(long productId, String displayName, String fruitName, String emoji, String shopName,
                                      long pricePerKg, BigDecimal stockKg, String reason, String caution, String productUrl) {}
     private record Candidate(long productId, String displayName, String fruitName, String emoji, String shopName,
