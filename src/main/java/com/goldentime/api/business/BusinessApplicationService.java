@@ -56,7 +56,7 @@ public class BusinessApplicationService {
         String normalizedPickupProvince = pickupProvinceName == null ? "" : pickupProvinceName.trim();
         String normalizedPickupWard = pickupWardName == null ? "" : pickupWardName.trim();
         validate(name, registration, contact, email, normalizedPhone, normalizedRepresentativePhone, normalizedAddress,
-                normalizedPickupAddress, normalizedPickupProvince, normalizedPickupWard, password);
+                password);
         if ((latitude == null) != (longitude == null)
                 || (latitude != null && !validCoordinates(latitude, longitude))) {
             throw ApiException.badRequest("Tọa độ cửa hàng không hợp lệ.");
@@ -80,7 +80,7 @@ public class BusinessApplicationService {
                         (business_name, registration_number, tax_code, contact_name, representative_phone, email, phone, address,
                          pickup_address, pickup_province_name, pickup_ward_name, latitude, longitude, google_place_id,
                          password_hash, license_file, license_original_name, license_content_type, logo_url)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULLIF(?, ''), NULLIF(?, ''), NULLIF(?, ''), ?, ?, ?, ?, ?, ?, ?, ?)
                     RETURNING id
                     """, Long.class, name, registration.isBlank() ? null : registration,
                     registration.isBlank() ? null : registration, contact, normalizedRepresentativePhone,
@@ -236,8 +236,7 @@ public class BusinessApplicationService {
     }
 
     private static void validate(String name, String registration, String contact, String email,
-                                 String phone, String representativePhone, String address, String pickupAddress,
-                                 String pickupProvinceName, String pickupWardName, String password) {
+                                 String phone, String representativePhone, String address, String password) {
         if (name.length() < 2 || name.length() > 255) throw ApiException.badRequest("Tên doanh nghiệp cần dài từ 2 đến 255 ký tự.");
         if (!registration.isBlank() && (registration.length() < 3 || registration.length() > 64)) throw ApiException.badRequest("Mã số thuế không hợp lệ.");
         if (contact.length() < 2 || contact.length() > 255) throw ApiException.badRequest("Tên người liên hệ không hợp lệ.");
@@ -245,11 +244,6 @@ public class BusinessApplicationService {
         normalizeVietnamMobilePhone(phone, "Số điện thoại doanh nghiệp");
         normalizeVietnamMobilePhone(representativePhone, "Số điện thoại người đại diện");
         if (address.length() < 5 || address.length() > 512) throw ApiException.badRequest("Địa chỉ cần dài từ 5 đến 512 ký tự.");
-        if (pickupAddress.length() < 5 || pickupAddress.length() > 512) throw ApiException.badRequest("Địa chỉ lấy hàng cần dài từ 5 đến 512 ký tự.");
-        if (pickupProvinceName.isBlank() || pickupProvinceName.length() > 255
-                || pickupWardName.isBlank() || pickupWardName.length() > 255) {
-            throw ApiException.badRequest("Vui lòng chọn tỉnh/thành và phường/xã lấy hàng GHN.");
-        }
         if (password == null || password.length() < 8 || password.length() > 128) throw ApiException.badRequest("Mật khẩu cần dài từ 8 đến 128 ký tự.");
     }
 
